@@ -1,7 +1,7 @@
 # sort_diff.py, the steering line budget and scan_text.py
 if sect 28 "sort_diff.py: a change sorts into hot spot, logic and mechanical"; then
 SD="$KIT/kit/scripts/sort_diff.py"; P="$TMP/t28"; mkdir -p "$P/.specs/steering" "$P/api" "$P/src" "$P/img" "$P/docs"
-printf '# Autonomy\n\n## Knowledge\n| Knowledge | Where | Read |\n|---|---|---|\n| Gov | [gov](../../docs/gov.md) | always |\n' > "$P/.specs/steering/autonomy.md"
+profile "$P/.specs/steering/autonomy.md" '## Knowledge\n| Knowledge | Where | Read |\n|---|---|---|\n| Gov | [gov](../../docs/gov.md) | always |\n'
 printf '{}' > "$P/.specs/spec-kit.json"; printf 'a\n' > "$P/docs/gov.md"
 printf 'syntax = "proto3";\nmessage A {}\n' > "$P/api/order.proto"
 printf 'package s;\nimport a.B;\nclass SecurityConfig {}\n' > "$P/src/SecurityConfig.java"
@@ -103,7 +103,7 @@ t28 Y.java logic logic
 # and in a gate row label ready warns about, print as "?" in sort_diff, tiers and ready, never raw
 U="$TMP/t28u"; mkdir -p "$U/.specs/steering" "$U/.specs/features/x"; RLO=$(printf 'a\342\200\256txt.exe'); ZW=$(printf 'b\342\200\213c.java')
 ALM=$(printf 'm\330\234x.java'); LS=$(printf 'l\342\200\250s.java'); NEL=$(printf 'c\302\2051.java'); TAG=$(printf 't\363\240\201\201g.java')
-printf '# Autonomy\n\n## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n| routine | `*` | standard | none |\n| critical | `*.exe` `m*` | deep | required |\n' > "$U/.specs/steering/autonomy.md"
+profile "$U/.specs/steering/autonomy.md" '## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n| routine | `*` | standard | none |\n| critical | `*.exe` `m*` | deep | required |\n'
 printf '{}' > "$U/.specs/spec-kit.json"; printf -- '- [REQ-X-01] x\n' > "$U/.specs/features/x/requirements.md"
 printf '| # | Gate | Command |\n|---|---|---|\n| G1 | Lint | `echo a` |\n' > "$U/.specs/steering/spec-rules.md"
 gitq -C "$U" init; gitq -C "$U" add .; gitq -C "$U" commit -m base; gitq -C "$U" checkout -b feat

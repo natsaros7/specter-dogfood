@@ -9,6 +9,13 @@ export TZ=UTC LC_ALL=C  # same result on any locale or time zone (sort order of 
 # shortcut: ~8800 process launches per run (7243 git), mostly inside tiers.py/ready.py; slow on hosts that scan every exec — run --docker; copy prebuilt fixtures if a host run is ever required
 fail() { echo "FAIL: $*"; exit 1; }
 VT='| Severity | Location | Evidence | Trigger | Consequence | Fix |\n|---|---|---|---|---|---|\n'  # the Review block's verdict table header (REQ-V060-13)
+pr_text() { # GATES COMMIT PASSED REVIEWER RULES EXTRA TAIL: a PR text with its Gates and Review blocks; GATES and EXTRA take escapes, TAIL is raw
+  printf '### Gates\n%b- commit: %s\n- verdict: ready (%s passed)\n\n### Review\n- implementer: claude-sonnet-5-5\n' "$1" "$2" "$3"
+  printf -- '- reviewer: %s (deep)\n- rules: %s\n%b%b%s' "$4" "$5" "$6" "$VT" "$7"
+}
+profile() { # FILE BODY: an autonomy profile: "# Autonomy", a blank line, then BODY (escapes expand; a literal % is written once)
+  printf '# Autonomy\n\n%b' "$2" > "$1"
+}
 gitq() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main "$@" >/dev/null; }
 UQ=0  # fixture content counter: unique per call, no clock; tiers_guardrails.sh and tiers_evidence.sh share it
 t_id=; t_at=$(date +%s)
