@@ -8,13 +8,13 @@ printf '`f.txt:2`\n' > "$R/.specs/domains/x/design.md"
 ! python3 "$KIT/kit/scripts/spec_lint.py" --specs "$R/.specs" --cites >/dev/null || fail "blank single line accepted"
 
 fi; if sect 5f "citations: prefix, alias, multi-range, #L, nested repo, ignore globs"; then
-L() { python3 "$KIT/kit/scripts/spec_lint.py" "$@"; }
+sl() { python3 "$KIT/kit/scripts/spec_lint.py" "$@"; }
 V="$TMP/v020"; mkdir -p "$V/.specs/domains/x" "$V/tools/svc/core" "$V/tools/sim" "$V/mirror/core"; gitq -C "$V" init
 gitq -C "$V/tools/svc" init; gitq -C "$V/tools/sim" init
 seq 1 30 > "$V/tools/svc/core/a.txt"; seq 1 30 > "$V/tools/sim/a.txt"; seq 1 30 > "$V/tools/sim/only.txt"
 printf '1\n\n\n4\n' > "$V/tools/svc/core/gaps.txt"; seq 1 5 > "$V/mirror/core/m.txt"; seq 1 5 > "$V/tools/svc/m.txt"
 gitq -C "$V" add mirror; gitq -C "$V/tools/svc" add .; gitq -C "$V/tools/sim" add .
-D="$V/.specs/domains/x/design.md"; cites() { printf '%s\n' "$1" > "$D"; L --specs "$V/.specs" --cites; }
+D="$V/.specs/domains/x/design.md"; cites() { printf '%s\n' "$1" > "$D"; sl --specs "$V/.specs" --cites; }
 cites '`svc:core/a.txt:5` `sim:a.txt:30` `core/a.txt:1-3,10,20-25` `core/a.txt#L4` `core/a.txt#L4-L9` `core/a.txt#L4-9`' >/dev/null || fail "(a,c,d) good citations rejected"
 cites '`core/a.txt:1-3,31,40-44`' | grep -q "range 31: past end of file" || fail "(b) bad range not named"
 cites '`core/gaps.txt:1,2-3`' | grep -q "range 2-3: cited lines are blank" || fail "(b) blank range not named"
@@ -33,45 +33,45 @@ fi; if sect 5f2 "elided paths keep their head"; then
 E="$TMP/elide"; mkdir -p "$E/.specs/domains/x" "$E/svc-a/x" "$E/svc-b/x"; gitq -C "$E" init
 echo c > "$E/svc-a/x/conf.yml"; echo c > "$E/svc-b/x/conf.yml"; gitq -C "$E" add .
 printf '`svc-a/.../conf.yml:1`\n' > "$E/.specs/domains/x/design.md"
-L --specs "$E/.specs" --cites >/dev/null || fail "head-elided path did not resolve"
+sl --specs "$E/.specs" --cites >/dev/null || fail "head-elided path did not resolve"
 printf '`.../conf.yml:1`\n' > "$E/.specs/domains/x/design.md"
-L --specs "$E/.specs" --cites | grep -q ambiguous || fail "headless elision not ambiguous"
+sl --specs "$E/.specs" --cites | grep -q ambiguous || fail "headless elision not ambiguous"
 
 fi; if sect 5f3 "a bare name never resolves to an installed kit file when another file has it (R2 run 1, E3)"; then
-L() { python3 "$KIT/kit/scripts/spec_lint.py" "$@"; }
+sl() { python3 "$KIT/kit/scripts/spec_lint.py" "$@"; }
 K="$TMP/kitshadow"; mkdir -p "$K/.specs/domains/x" "$K/.specs/steering" "$K/.specs/kit/templates/steering" "$K/a" "$K/b"; gitq -C "$K" init
 echo l > "$K/.specs/steering/lessons.md"; echo l > "$K/.specs/kit/templates/steering/lessons.md"
 echo c > "$K/a/c.txt"; echo c > "$K/b/c.txt"; gitq -C "$K" add .
 printf '`lessons.md:1`\n' > "$K/.specs/domains/x/design.md"
-L --specs "$K/.specs" --cites >/dev/null || fail "bare lessons.md still ambiguous next to the kit template"
+sl --specs "$K/.specs" --cites >/dev/null || fail "bare lessons.md still ambiguous next to the kit template"
 printf '`c.txt:1`\n' > "$K/.specs/domains/x/design.md"
-L --specs "$K/.specs" --cites | grep -q "ambiguous (use the repo-relative path)" || fail "two non-kit files must stay ambiguous"
+sl --specs "$K/.specs" --cites | grep -q "ambiguous (use the repo-relative path)" || fail "two non-kit files must stay ambiguous"
 printf '`.specs/kit/templates/steering/lessons.md:1`\n' > "$K/.specs/domains/x/design.md"
-L --specs "$K/.specs" --cites >/dev/null || fail "an explicit kit path must still resolve"
+sl --specs "$K/.specs" --cites >/dev/null || fail "an explicit kit path must still resolve"
 
 fi; if sect 5g "drift aging: old open row warns, resolved and null do not; exit code unchanged"; then
 G="$TMP/drift"; mkdir -p "$G/.specs"; gitq -C "$G" init
 printf '| # | Sev | Drift | Logged |\n|---|---|---|---|\n| D1 | x | old | 2020-01-01 |\n| D2 | x | gone **RESOLVED** | 2020-01-01 |\n| D3 | x | undated | |\n| D4 | x | fresh | %s |\n' "$(date +%Y-%m-%d)" > "$G/.specs/drift.md"
-out=$(L --specs "$G/.specs") || fail "drift aging changed the exit code"
+out=$(sl --specs "$G/.specs") || fail "drift aging changed the exit code"
 echo "$out" | grep -q "WARN drift drift.md D1: open [0-9]* days" || fail "old row did not warn"
 echo "$out" | grep -q "WARN drift drift.md: 1 open row(s) without a Logged date" || fail "undated row did not warn"
 echo "$out" | grep -q "D2\|D4" && fail "resolved or fresh row warned" || true
 printf '{"drift_max_age_days": null}\n' > "$G/.specs/spec-kit.json"
-L --specs "$G/.specs" | grep -q "WARN drift" && fail "null did not switch drift aging off" || true
+sl --specs "$G/.specs" | grep -q "WARN drift" && fail "null did not switch drift aging off" || true
 
 printf '| # | Sev | Drift |\n|---|---|---|\n| U1 | x | a |\n| U2 | x | b |\n| U3 | x | c **RESOLVED** |\n' > "$G/.specs/nolog.md"
 rm "$G/.specs/spec-kit.json"
-out=$(L --specs "$G/.specs"); [ "$(echo "$out" | grep -c 'nolog.md')" = 1 ] && echo "$out" | grep -q "nolog.md: 2 open row(s) without a Logged date" || fail "undated rows: want one per-file WARN"
+out=$(sl --specs "$G/.specs"); [ "$(echo "$out" | grep -c 'nolog.md')" = 1 ] && echo "$out" | grep -q "nolog.md: 2 open row(s) without a Logged date" || fail "undated rows: want one per-file WARN"
 python3 -I "$KIT/kit/scripts/spec_report.py" --specs "$G/.specs" --out "$G/r0.html" >/dev/null
 grep -q ">U1<" "$G/r0.html" && grep -q ">U2<" "$G/r0.html" && ! grep -q ">U3<" "$G/r0.html" || fail "report undated rows"
 rm "$G/.specs/nolog.md"
 printf '{"drift_max_age_days": null}\n' > "$G/.specs/spec-kit.json"
 
 fi; if sect 5h "--json parses in both modes, exit codes match"; then
-L --specs "$G/.specs" --json | python3 -c 'import json,sys; json.load(sys.stdin)' || fail "json default"
+sl --specs "$G/.specs" --json | python3 -c 'import json,sys; json.load(sys.stdin)' || fail "json default"
 cites '`core/a.txt:99`' > /dev/null && fail "cites should fail" || true
-L --specs "$V/.specs" --cites --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["problems"]' || fail "json cites"
-rc=0; L --specs "$V/.specs" --cites --json >/dev/null || rc=$?; [ "$rc" = 1 ] || fail "json cites exit code"
+sl --specs "$V/.specs" --cites --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["problems"]' || fail "json cites"
+rc=0; sl --specs "$V/.specs" --cites --json >/dev/null || rc=$?; [ "$rc" = 1 ] || fail "json cites exit code"
 
 fi; if sect 5i "report: written, no script, escapes spec text"; then
 mkdir -p "$G/.specs/features/f-one"
@@ -95,7 +95,7 @@ cites '`v.txt:1`' | grep -q "no such file" || fail "hidden folder was indexed"
 fi; if sect 5k "ragged drift rows, prose does not set status, hostile names, missing specs dir"; then
 K="$TMP/ragged"; mkdir -p "$K/.specs/features/f-two"
 printf '| # | Sev | Drift |\n|---|---|---|\n| D1 | hi |\n| D2 |\n' > "$K/.specs/drift.md"
-out=$(L --specs "$K/.specs" 2>&1 || true); echo "$out" | grep -q "^spec-lint:" && ! echo "$out" | grep -q Traceback || fail "ragged table crashed lint"
+out=$(sl --specs "$K/.specs" 2>&1 || true); echo "$out" | grep -q "^spec-lint:" && ! echo "$out" | grep -q Traceback || fail "ragged table crashed lint"
 printf '# F\n\nTracker: none.\n\n## Notes\nThe old status: Done flag is gone; unblocked on Monday.\n[REQ-F-02] x\n' > "$K/.specs/features/f-two/requirements.md"
 printf 'REQ-F-02\n' > "$K/.specs/features/f-two/design.md"
 printf -- '- [x] 1 a [REQ-F-02]\n- [ ] 2 b [REQ-F-02]\n' > "$K/.specs/features/f-two/tasks.md"
@@ -107,7 +107,7 @@ grep -q 'h%22%3E%3Ci%3Ex' "$K/r.html" && grep -q 'h&quot;&gt;&lt;i&gt;x' "$K/r.h
 rc=0; python3 -I "$KIT/kit/scripts/spec_report.py" --specs "$K/nope" >/dev/null 2>&1 || rc=$?
 [ "$rc" = 2 ] && [ ! -e "$K/nope" ] || fail "missing specs dir: want exit 2 and nothing created"
 for m in "" --cites --json "--cites --json"; do
-  rc=0; err=$(L --specs "$K/nope" $m 2>&1 >/dev/null) || rc=$?
+  rc=0; err=$(sl --specs "$K/nope" $m 2>&1 >/dev/null) || rc=$?
   [ "$rc" = 2 ] && [ "$err" = "spec-lint: $K/nope: not a directory" ] || fail "lint missing specs dir ($m): rc=$rc err=$err"
 done
 
@@ -117,7 +117,7 @@ F="$M/.specs/features/abc-7-x"; F2="$M/.specs/features/abc-70-y"
 cfg() { printf '{"tracker_pattern": "ABC-[0-9]+"%s}\n' "$1" > "$M/.specs/spec-kit.json"; }
 req() { printf '# X\n\n%s\n\n[REQ-X-01] a\n' "$1" > "$F/requirements.md"; }
 tasks() { printf -- '%s\n' "$1" > "$F/tasks.md"; }
-warns() { L --specs "$M/.specs" --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\n".join(d["warnings"] + [f["name"] + ": " + w for f in d["features"] for w in f["warns"]]))'; }
+warns() { sl --specs "$M/.specs" --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\n".join(d["warnings"] + [f["name"] + ": " + w for f in d["features"] for w in f["warns"]]))'; }
 cfg ""; req "Status: In progress"; tasks '- [ ] 1 a [REQ-X-01]'; printf 'REQ-X-01\n```\n## Trade-offs\n```\n' > "$F/design.md"; cp "$F/tasks.md" "$F2/"
 printf '# Y\n\nStatus: In progress\n\n[REQ-X-01] a\n' > "$F2/requirements.md"; printf 'REQ-X-01\n### trade-offs (D5)\n' > "$F2/design.md"
 warns | grep -q "abc-7-x: design.md has no '## Trade-offs' section" && ! warns | grep -q "abc-70-y: design.md has no" || fail "fenced, ###: $(warns)"
@@ -154,29 +154,29 @@ req "Status:
 cfg ', "merged_ref": "main"'; req "Status: Proposed"; tasks '- [ ] 1 a [REQ-X-01]'
 python3 -I "$KIT/kit/scripts/spec_report.py" --specs "$M/.specs" --out "$M/r.html" >/dev/null || fail "report"
 grep -q "merged, not closed" "$M/r.html" && grep -q "Merged, not closed" "$M/r.html" || fail "report lacks the merged badge"
-rc=0; L --specs "$M/.specs" >/dev/null || rc=$?; [ "$rc" = 0 ] || fail "merged warning changed the exit code"
+rc=0; sl --specs "$M/.specs" >/dev/null || rc=$?; [ "$rc" = 0 ] || fail "merged warning changed the exit code"
 rc=0; out=$(PATH=/nonexistent "$(command -v python3)" "$KIT/kit/scripts/spec_lint.py" --specs "$M/.specs") || rc=$?
 [ "$rc" = 0 ] && echo "$out" | grep -q "WARN merged-work check skipped: git not available or timed out" || fail "missing git: $out"
-gitq -C "$M" tag v1; cfg ', "merged_ref": "v1"'; rc=0; out=$(L --specs "$M/.specs") || rc=$?
+gitq -C "$M" tag v1; cfg ', "merged_ref": "v1"'; rc=0; out=$(sl --specs "$M/.specs") || rc=$?
 [ "$rc" = 0 ] && echo "$out" | grep -q "WARN merged-work check skipped in .: merged_ref v1 is a tag" || fail "a refused merged_ref was skipped silently: $out"
 cfg ""; gitq -C "$M" update-ref refs/remotes/origin/HEAD HEAD
-[ "$(L --specs "$M/.specs" | grep -c "merged-work check skipped in .: refs/remotes/origin/HEAD is not a symbolic ref")" = 1 ] || fail "14: a plain origin/HEAD fallback was refused silently: $(L --specs "$M/.specs")"
+[ "$(sl --specs "$M/.specs" | grep -c "merged-work check skipped in .: refs/remotes/origin/HEAD is not a symbolic ref")" = 1 ] || fail "14: a plain origin/HEAD fallback was refused silently: $(sl --specs "$M/.specs")"
 gitq -C "$M" update-ref -d refs/remotes/origin/HEAD
 printf '{"tracker_pattern": "ABC-["}\n' > "$M/.specs/spec-kit.json"
-rc=0; out=$(L --specs "$M/.specs") || rc=$?
+rc=0; out=$(sl --specs "$M/.specs") || rc=$?
 [ "$rc" = 0 ] && [ "$(echo "$out" | grep -c 'invalid tracker_pattern')" = 1 ] || fail "invalid tracker_pattern: $out"
 mkdir -p "$M/pkg"; seq 1 3 > "$M/pkg/w.txt"; gitq -C "$M" add pkg/w.txt; gitq -C "$M" commit -m "add w"
 gitq -C "$M" worktree add "$M/wt" -b side; [ -e "$M/wt/.git" ] && [ -e "$M/wt/pkg/w.txt" ] || fail "worktree not created"
 printf '`w.txt:2`\n' > "$M/.specs/domains.md"
-L --specs "$M/.specs" --cites >/dev/null || fail "linked worktree made a citation ambiguous"
+sl --specs "$M/.specs" --cites >/dev/null || fail "linked worktree made a citation ambiguous"
 mkdir -p "$M/libx" "$M/.git/modules"; git -c init.defaultBranch=main init -q --separate-git-dir "$M/.git/modules/libx" "$M/libx"
 grep -q "/.git/modules/libx" "$M/libx/.git" || fail "fake submodule not created"
 echo l > "$M/libx/l.txt"; gitq -C "$M/libx" add l.txt
 printf '`libx:l.txt:1`\n' > "$M/.specs/domains.md"
-L --specs "$M/.specs" --cites >/dev/null || fail "submodule-style repo not indexed"
+sl --specs "$M/.specs" --cites >/dev/null || fail "submodule-style repo not indexed"
 
 fi; if sect 5m "citations: path#symbol, the pinned plain-text form, WARNs on line citations into touched code or another feature (#159)"; then
-L() { python3 "$KIT/kit/scripts/spec_lint.py" "$@"; }
+sl() { python3 "$KIT/kit/scripts/spec_lint.py" "$@"; }
 S="$TMP/sym"; FA="$S/.specs/features/f-a"; mkdir -p "$FA" "$S/.specs/features/f-b" "$S/.specs/domains" "$S/src"; gitq -C "$S" init
 printf 'import os\n\ndef run(x):\n    run2()\n\nclass Box:\n    def twice(self):\n        pass\n\ndef twice():\n    pass\n"""Notes.\nclass Box is described here.\n"""\n' > "$S/src/m.py"
 printf '#!/bin/sh\nhelp() {\n  echo hi\n}\nhelp\nfunction bye {\n  :\n}\n' > "$S/src/t.sh"
@@ -186,7 +186,7 @@ seq 1 3 > "$S/src/touched.txt"; seq 1 3 > "$S/src/other.txt"; gitq -C "$S" add .
 printf '# B\n\nStatus: In progress\n' > "$S/.specs/features/f-b/requirements.md"
 printf '# A\n\n- **Touches:** `src/other.py`, `t.sh` (`help`),\n  `src/touched.txt` (all of it)\n' > "$FA/design.md"
 st() { printf '# A\n\nStatus: %s\n' "$1" > "$FA/requirements.md"; }
-sc() { printf '%s\n' "$1" > "$FA/tasks.md"; rc=0; out=$(L --specs "$S/.specs" --cites) || rc=$?; }
+sc() { printf '%s\n' "$1" > "$FA/tasks.md"; rc=0; out=$(sl --specs "$S/.specs" --cites) || rc=$?; }
 st "In progress"
 sc '`src/m.py#run` `src/m.py#Box` `src/t.sh#help` `src/Order.java#Order` `src/Order.java#Line` `src/m.py#L3` `src/t.sh#bye` `src/app.js#init`'
 [ "$rc" = 0 ] && echo "$out" | grep -q "0 FAIL of 8 citation(s)" && ! echo "$out" | grep -q WARN || fail "5m(a) symbols found: rc=$rc $out"
@@ -208,15 +208,15 @@ sc '`.specs/features/f-b/requirements.md:3`'
 [ "$rc" = 0 ] && echo "$out" | grep -q "WARN cite .*another feature" || fail "5m(f) other-feature WARN: rc=$rc $out"
 sc '`src/touched.txt:2` `src/m.py#nope`'
 [ "$rc" = 1 ] && echo "$out" | grep -q "WARN cite" || fail "5m(e) WARN beside a FAIL: rc=$rc $out"
-L --specs "$S/.specs" --cites --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d["warnings"]) == 1, d' || fail "5m json warnings"
+sl --specs "$S/.specs" --cites --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d["warnings"]) == 1, d' || fail "5m json warnings"
 sc '`src/other.txt:2` `.specs/features/f-a/design.md:3`'
 [ "$rc" = 0 ] && ! echo "$out" | grep -q WARN || fail "5m(g) WARN on untouched code or the own feature: $out"
 st "Done 2026-01-02 (x)"; sc '`src/touched.txt:2` `.specs/features/f-b/requirements.md:3`'
 [ "$rc" = 0 ] && ! echo "$out" | grep -q WARN || fail "5m(h) Done feature warned: $out"
 st "In progress"; rm "$FA/tasks.md"; printf '`src/touched.txt:2` `.specs/features/f-b/requirements.md:3`\n' > "$S/.specs/domains/d.md"
-rc=0; out=$(L --specs "$S/.specs" --cites) || rc=$?
+rc=0; out=$(sl --specs "$S/.specs" --cites) || rc=$?
 [ "$rc" = 0 ] && ! echo "$out" | grep -q WARN || fail "5m(i) WARN outside a feature: $out"
-rc=0; out=$(L --specs "$KIT/examples/acme-shop/.specs" --cites) || rc=$?
+rc=0; out=$(sl --specs "$KIT/examples/acme-shop/.specs" --cites) || rc=$?
 [ "$rc" = 0 ] && [ "$out" = "spec-lint --cites: 0 FAIL of 7 citation(s)" ] || fail "5m(j) acme count changed: rc=$rc $out"
 
 fi

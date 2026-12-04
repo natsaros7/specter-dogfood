@@ -5,7 +5,7 @@ TIERS='| routine | `docs/*` | standard | none |\n| domain | `src/*` | standard |
 printf '{"merged_ref": "trunk"}' > "$C/.specs/spec-kit.json"; echo a > "$C/docs/d.md"; echo a > "$C/src/s.txt"
 cl() { python3 "$C/.specs/kit/scripts/tiers.py" --specs "$C/.specs" "$@" 2>&1; }
 # cset <Guardrails section or empty>: commit the profile as the base, then stage a docs change
-cset() { printf '# Autonomy\n\n## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n%b\n%b' "$TIERS" "$1" > "$C/.specs/steering/autonomy.md"
+cset() { profile "$C/.specs/steering/autonomy.md" '## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n'"$TIERS"'\n'"$1"
   gitq -C "$C" add -A; gitq -C "$C" commit -m p; gitq -C "$C" branch -f trunk; echo "$((UQ=UQ+1))" > "$C/docs/d.md"; gitq -C "$C" add -A; }
 GH='\n## Guardrails\n| Guardrail | Enforced by | Verified |\n|---|---|---|\n'
 cset ''; out=$(cl)
@@ -49,7 +49,7 @@ F="$TMP/t13f"; mkdir -p "$F/docs" "$F/src"; gitq -C "$F" init; "$KIT/install.sh"
 printf '{"merged_ref": "trunk"}' > "$F/.specs/spec-kit.json"; echo a > "$F/src/s.txt"
 fl() { python3 "$F/.specs/kit/scripts/tiers.py" --specs "$F/.specs" "$@" 2>&1; }
 # fset <tiers> <min merged>: commit a profile with declared guardrails and a routine Evidence row, two routine commits, then stage a docs change
-fset() { printf '# Autonomy\n\n## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n%b\n\n## Guardrails\n| Guardrail | Enforced by | Verified |\n|---|---|---|\n| Protected branch | branch rule main | 2026-01-02 |\n\n## Evidence\n| Tier | Window (days) | Min merged | Max reverted %% | Max escaped %% | Max human-caught %% |\n|---|---|---|---|---|---|\n| routine | 30 | %s | - | - | - |\n' "$1" "$2" > "$F/.specs/steering/autonomy.md"
+fset() { profile "$F/.specs/steering/autonomy.md" '## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n'"$1"'\n\n## Guardrails\n| Guardrail | Enforced by | Verified |\n|---|---|---|\n| Protected branch | branch rule main | 2026-01-02 |\n\n## Evidence\n| Tier | Window (days) | Min merged | Max reverted % | Max escaped % | Max human-caught % |\n|---|---|---|---|---|---|\n| routine | 30 | '"$2"' | - | - | - |\n'
   printf '# Rules\n\n| # | Gate | Command |\n|---|---|---|\n| G1 | Lint | `echo a` |\n' > "$F/.specs/steering/spec-rules.md"
   gitq -C "$F" add -A; gitq -C "$F" commit -m "p$2$n"; for i in 1 2; do echo "$((UQ=UQ+1))" > "$F/docs/m$i"; gitq -C "$F" add -A; gitq -C "$F" commit -m "m$i"; done
   gitq -C "$F" branch -f trunk; echo "$((UQ=UQ+1))" > "$F/docs/d.md"; gitq -C "$F" add -A; }
@@ -68,7 +68,7 @@ n=4; fset '| routine | `docs/*` | standard | none |\n| domain | `src/*` | standa
 echo "$out" | grep -q "tier: domain (reviewer: standard, human: spot)" && echo "$out" | grep -q "none → spot (not the lowest tier)" || fail "13c2: none on a non-lowest row kept none: $out"
 # ready.py: a shared family and Human none reports spot, exit unchanged
 n=5; fset "$T1" 2; FH=$(git -C "$F" rev-parse --short HEAD)
-fr() { m=$1; shift; printf '### Gates\n- G1 Lint: pass (a)\n- commit: %s+dirty\n- verdict: ready (1 passed)\n\n### Review\n- implementer: claude-sonnet-5-5\n- reviewer: %s (deep)\n- rules: %s\n- complexity: trivial\n'"$VT" "$FH" "$m" "$FH" | python3 "$F/.specs/kit/scripts/ready.py" --specs "$F/.specs" "$@" 2>&1; }
+fr() { m=$1; shift; pr_text '- G1 Lint: pass (a)\n' "$FH+dirty" 1 "$m" "$FH" '- complexity: trivial\n' '' | python3 "$F/.specs/kit/scripts/ready.py" --specs "$F/.specs" "$@" 2>&1; }
 rc=0; out=$(fr claude-opus-5-5) || rc=$?; [ "$rc" = 0 ] && echo "$out" | grep -q "human: none → spot (same family)" || fail "13c2: ready.py same family kept none (exit $rc): $out"
 rc=0; out=$(fr gpt-5-1) || rc=$?; [ "$rc" = 0 ] && ! echo "$out" | grep -q "same family" && echo "$out" | grep -q "human: none" || fail "13c2: ready.py other family lost none (exit $rc): $out"
 js=$(fr claude-opus-5-5 --json); printf '%s' "$js" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["tier"]["human"]=="spot" and d["tier"]["human_why"]=="same family", d' || fail "13c2: ready --json same family: $js"
@@ -83,7 +83,7 @@ mkdir -p "$E/.specs/features/f"; printf -- '- [ ] 1 x\n' > "$E/.specs/features/f
 gitq -C "$E" add -A; gitq -C "$E" commit -m t0; gitq -C "$E" branch -f trunk
 el() { python3 "$E/.specs/kit/scripts/tiers.py" --specs "$E/.specs" --range trunk...HEAD "$@" 2>&1; }
 ec() { gitq -C "$E" reset -q --hard trunk; "$@"; gitq -C "$E" add -A; gitq -C "$E" commit -qm c; }
-eq() { ex=$1; shift; printf '### Gates\n- G1 Lint: pass (a)\n- commit: %s\n- verdict: ready (1 passed)\n\n### Review\n- implementer: claude-sonnet-5-5\n- reviewer: gpt-5-1 (deep)\n- rules: %s\n- rounds: 1\n'"$VT"'%s' "$(git -C "$E" rev-parse --short HEAD)" "$(git -C "$E" merge-base trunk HEAD | cut -c1-7)" "$ex" | python3 "$E/.specs/kit/scripts/ready.py" --specs "$E/.specs" --range trunk...HEAD --auto-merge "$@" 2>&1; }
+eq() { ex=$1; shift; pr_text '- G1 Lint: pass (a)\n' "$(git -C "$E" rev-parse --short HEAD)" 1 'gpt-5-1' "$(git -C "$E" merge-base trunk HEAD | cut -c1-7)" '- rounds: 1\n' "$ex" | python3 "$E/.specs/kit/scripts/ready.py" --specs "$E/.specs" --range trunk...HEAD --auto-merge "$@" 2>&1; }
 four() { for i in 1 2 3 4; do echo "$i" > "$E/docs/f$i"; done; }
 ec four; out=$(el)
 echo "$out" | grep -q "human: spot" && echo "$out" | grep -q "none → spot (size 4 files / 4 lines > cap 3/50)" || fail "13c2 t23: 4 files kept none: $out"
@@ -133,7 +133,7 @@ rc=0; out=$(python3 "$E/.specs/kit/scripts/tiers.py" --specs "$E/.specs" --evide
 # v070 task 13: Human none counts changed bytes and refuses Git LFS pointers (fixture t70b)
 B="$TMP/t70b"; mkdir -p "$B/docs"; gitq -C "$B" init; "$KIT/install.sh" "$B" >/dev/null; printf '{"merged_ref": "trunk"}' > "$B/.specs/spec-kit.json"
 OID=$(printf '%064d' 7); OID2=$(printf '%064d' 8)
-bset() { printf '# Autonomy\n\n## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n| routine | `docs/*` | standard | none |\n| domain | `src/*` | standard | spot |\n| critical | `*/security/*` | deep | required |\n\n## Guardrails\n| Guardrail | Enforced by | Verified |\n|---|---|---|\n| Protected branch | branch rule main | 2026-01-02 |\n\n## Evidence\n| Tier | Window (days) | Min merged | Max reverted %% | Max escaped %% | Max human-caught %% |%s\n|---|---|---|---|---|---|%s\n| routine | 30 | 2 | - | - | - |%s\n' "$1" "$2" "$3" > "$B/.specs/steering/autonomy.md"
+bset() { profile "$B/.specs/steering/autonomy.md" '## Tiers\n| Tier | Paths | Reviewer | Human |\n|---|---|---|---|\n| routine | `docs/*` | standard | none |\n| domain | `src/*` | standard | spot |\n| critical | `*/security/*` | deep | required |\n\n## Guardrails\n| Guardrail | Enforced by | Verified |\n|---|---|---|\n| Protected branch | branch rule main | 2026-01-02 |\n\n## Evidence\n| Tier | Window (days) | Min merged | Max reverted % | Max escaped % | Max human-caught % |'"$1"'\n|---|---|---|---|---|---|'"$2"'\n| routine | 30 | 2 | - | - | - |'"$3"'\n'
   printf '# Rules\n\n| # | Gate | Command |\n|---|---|---|\n| G1 | Lint | `echo a` |\n' > "$B/.specs/steering/spec-rules.md"; printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize 5\n' "$OID" > "$B/docs/old.bin"; printf 'a\nb\nc\n' > "$B/docs/three.md"
   gitq -C "$B" add -A; gitq -C "$B" commit -qm p; for i in 1 2; do echo "$i$3" > "$B/docs/m$i"; gitq -C "$B" add -A; gitq -C "$B" commit -qm m$i; done; gitq -C "$B" branch -f trunk; }
 bl() { python3 "$B/.specs/kit/scripts/tiers.py" --specs "$B/.specs" --range trunk...HEAD "$@" 2>&1; }
@@ -178,7 +178,7 @@ gitq -C "$B" -c core.autocrlf=false commit -qm sub; gitq -C "$B" branch -f trunk
 # bg <gitlink path or -> <docs/ file to edit or ->: one commit on trunk; the bump goes through the index, a work tree has no submodule
 bg() { gitq -C "$B" reset -q --hard trunk; [ "$1" = - ] || gitq -C "$B" update-index --cacheinfo "160000,$S2,$1"
   [ "$2" = - ] || { echo b >> "$B/$2"; gitq -C "$B" add -- "$2"; }; gitq -C "$B" -c core.autocrlf=false commit -q --allow-empty -m g; }
-bq() { printf '### Gates\n- G1 Lint: pass (a)\n- commit: %s\n- verdict: ready (1 passed)\n\n### Review\n- implementer: claude-sonnet-5-5\n- reviewer: gpt-5-1 (deep)\n- rules: %s\n- rounds: 1\n- complexity: trivial\n'"$VT" "$(git -C "$B" rev-parse --short HEAD)" "$(git -C "$B" merge-base trunk HEAD | cut -c1-7)" | python3 "$B/.specs/kit/scripts/ready.py" --specs "$B/.specs" --range trunk...HEAD --auto-merge 2>&1; }
+bq() { pr_text '- G1 Lint: pass (a)\n' "$(git -C "$B" rev-parse --short HEAD)" 1 'gpt-5-1' "$(git -C "$B" merge-base trunk HEAD | cut -c1-7)" '- rounds: 1\n- complexity: trivial\n' '' | python3 "$B/.specs/kit/scripts/ready.py" --specs "$B/.specs" --range trunk...HEAD --auto-merge 2>&1; }
 bg - docs/three.md; out=$(bl)
 echo "$out" | grep -q "human: none" && ! echo "$out" | grep -q "none → spot" || fail "13c2 t70d: a docs edit next to the ignored gitlinks lost none: $out"
 bg src/security/mod docs/three.md; out=$(bl)
@@ -189,7 +189,7 @@ echo "$out" | grep -q "none → spot (size 1 files / 2+ lines" || fail "13c2 t70
 bg - docs/an.md; out=$(bl)
 echo "$out" | grep -q "none → spot (filter annex on docs/an.md)" || fail "13c2 t70d: a one-line change to a filter=annex path kept none: $out"
 fi; if sect 13d "fix-round cap: rounds <= 2 ready, > 2, malformed or repeated not ready, missing a warning (the demote line is in 13c, on its evidence fixture)"; then
-fk() { printf '### Gates\n- G1 Lint: pass (a)\n- commit: %s+dirty\n- verdict: ready (1 passed)\n\n### Review\n- implementer: claude-sonnet-5-5\n- reviewer: gpt-5-1 (deep)\n- rules: %s\n'"$VT"'%s' "$FH" "$FH" "$1" | python3 "$F/.specs/kit/scripts/ready.py" --specs "$F/.specs" ${2:+"$2"} 2>&1; }
+fk() { pr_text '- G1 Lint: pass (a)\n' "$FH+dirty" 1 'gpt-5-1' "$FH" '' "$1" | python3 "$F/.specs/kit/scripts/ready.py" --specs "$F/.specs" ${2:+"$2"} 2>&1; }
 rc=0; out=$(fk '- rounds: 3
 ') || rc=$?; [ "$rc" = 1 ] && echo "$out" | grep -q "^- verdict: not ready" && echo "$out" | grep -q "not ready: fix-round cap" || fail "13c2: rounds 3 was not capped (exit $rc): $out"
 rc=0; out=$(fk '- rounds: 2
