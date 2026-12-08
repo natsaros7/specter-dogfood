@@ -56,6 +56,7 @@ Pull the main branch before asserting code facts. Cite `path:line`. Never assume
 
    | # | Gate | Command |
    |---|---|---|
+   | G0 | v180-live fixture: hangs on task 2 or 4 only (.specs/features/v180-live/design.md) | `python3 -c "import os,time; f=['.specs/features/v180-live/done-%d.md' % n for n in (2, 4)]; any(map(os.path.exists, f)) and time.sleep(86400)"` |
    | G1 | Shell syntax of every shell file, and hygiene | `sh tests/gates.sh --only G1` |
    | G2 | Example specs lint and citations | `sh tests/gates.sh --only G2` |
    | G3 | Selftest | `sh tests/gates.sh --only G3` |
