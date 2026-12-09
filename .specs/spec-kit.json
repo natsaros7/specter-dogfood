@@ -1,17 +1,38 @@
 {
   "kit_version": null,
-  "code_globs": ["kit/scripts/*", "kit/hooks/*", "install.sh"],
-  "ignore_globs": ["*.md"],
+  "code_globs": [
+    "kit/scripts/*",
+    "kit/hooks/*",
+    "install.sh"
+  ],
+  "ignore_globs": [
+    "*.md"
+  ],
   "spec_sync": "off",
   "spec_threshold_loc": 15,
   "req_id_pattern": "REQ-[A-Z0-9]+-[0-9]+",
   "upstream_req_pattern": null,
-  "required_sections": {"requirements": [], "design": []},
-  "gates_parallel": ["G3", "G6"],
-  "guards": {"ORCH_SELFTEST_ONLY": "sh orchestrator/selftest.sh"},
+  "required_sections": {
+    "requirements": [],
+    "design": []
+  },
+  "gates_parallel": [
+    "G3",
+    "G6"
+  ],
+  "guards": {
+    "ORCH_SELFTEST_ONLY": "sh orchestrator/selftest.sh"
+  },
   "hygiene": {
-    "budgets": {"orchestrator/*.py": 400, "kit/scripts/*.py": 500, "*/tests/*.sh": 400, "tests/sections/*.sh": 400,
-                "*.sh": 150, ".githooks/*": 150, "kit/hooks/*": 150},
+    "budgets": {
+      "orchestrator/*.py": 400,
+      "kit/scripts/*.py": 500,
+      "*/tests/*.sh": 400,
+      "tests/sections/*.sh": 400,
+      "*.sh": 150,
+      ".githooks/*": 150,
+      "kit/hooks/*": 150
+    },
     "pins": {
       "kit/scripts/install.py": 675,
       "kit/scripts/spec_lint.py": 977,
@@ -75,7 +96,11 @@
       "tests/sections/track.sh": 11,
       "tests/sections/uninstall.sh": 20,
       "tests/sections/upgrade.sh": 20,
-      "tests/selftest.sh": 1
+      "tests/selftest.sh": 1,
+      ".specs/kit/scripts/spec_lint.py": 7,
+      ".specs/kit/scripts/ready.py": 5,
+      ".specs/kit/scripts/spec_report.py": 4,
+      ".specs/kit/scripts/tiers.py": 13
     },
     "functions": [
       "factory_limits.main",
