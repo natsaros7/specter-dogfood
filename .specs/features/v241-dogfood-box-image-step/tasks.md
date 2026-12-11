@@ -19,7 +19,7 @@ Deploy impact: none (one hand-run doc under `tests/live/`; no code, config, inst
   leading number of each; touch no other line of the file
   Verify: the design's Tests (both greps, the numbering awk prints `1.` to `9.`, the diff stays inside section 1, no line over 160
   characters added)
-- [ ] 2 **Gate green.** Run the gates in full and record each rc · after: 1 — [REQ-V241-05]
+- [x] 2 **Gate green.** Run the gates in full and record each rc · after: 1 — [REQ-V241-05]
   Touches: none (a run, no file).
   Do: `sh tests/gates.sh --docker`, then `python3 kit/scripts/spec_lint.py --specs .specs v241-dogfood-box-image-step`; confirm the
   story diff names only `tests/live/dogfood/README.md` and this `tasks.md`
