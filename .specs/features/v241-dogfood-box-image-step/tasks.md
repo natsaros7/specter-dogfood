@@ -11,7 +11,7 @@ Deploy impact: none (one hand-run doc under `tests/live/`; no code, config, inst
 - **Gates.** `sh tests/gates.sh --docker` (G1 to G4 and G6, each rc captured); `python3 kit/scripts/spec_lint.py --specs .specs
   v241-dogfood-box-image-step` 0 FAIL.
 
-- [ ] 1 **Add the box image step to section 1.** New step 2 verbatim from design.md; renumber steps 2-8 to 3-9 — [REQ-V241-01] [REQ-V241-02] [REQ-V241-03] [REQ-V241-04]
+- [x] 1 **Add the box image step to section 1.** New step 2 verbatim from design.md; renumber steps 2-8 to 3-9 — [REQ-V241-01] [REQ-V241-02] [REQ-V241-03] [REQ-V241-04]
   Touches: `tests/live/dogfood/README.md` (section 1 only).
   Goal: a run on a new Docker profile builds `specter-box:0.2` (or its config's `box_image`) before the first dispatch
   Read: design.md Approach (the step's exact text and why step 2); `tests/live/dogfood/README.md` lines 7 to 21
