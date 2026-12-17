@@ -85,3 +85,9 @@ Lands with the story PR; nothing to switch on. Undo: revert the commit.
 
 - `.specs/domains/`: none (no behaviour changes).
 - `docs/ui/SPECTER_UI_BRIEF.md`: the citations above. No other document cites these lines.
+
+## Tasks
+
+### Task 2
+
+- **Touches:** `docs/ui/SPECTER_UI_BRIEF.md`
