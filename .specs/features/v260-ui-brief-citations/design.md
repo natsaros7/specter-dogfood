@@ -57,6 +57,7 @@ The card's Want names only the `specter_run.py` + `#<symbol>` citations, but its
 - b: also repoint every stale citation whose symbol is defined in one file today — the brief is right wherever the code still has the symbol; a bigger diff with per-symbol judgment (methods moved to differently named mixin classes); the ones with no definition go to a follow-up card
 - c: b, plus rewrite or remove the passages whose symbols are gone — the brief is fully true; that is a content rewrite of the UI brief (what the board and the questmap sections say), past this card's scope and needing its own design
 - recommended: a
+- decided: a 2026-12-17 maintainer (specter#604)
 
 ## Tests
 
