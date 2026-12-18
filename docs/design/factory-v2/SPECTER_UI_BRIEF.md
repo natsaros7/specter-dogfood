@@ -320,7 +320,7 @@ Two working surfaces exist, both local static HTML pages that rebuild themselves
 
 | Running run, dark | Escalated run, light |
 |---|---|
-| ![Factory board, a live run in fix round 1, dark mode](img/board-running-dark.png) | ![Factory board, an escalated run, light mode](img/board-escalated-light.png) |
+| ![Factory board, a live run in fix round 1, dark mode](../../ui/img/board-running-dark.png) | ![Factory board, an escalated run, light mode](../../ui/img/board-escalated-light.png) |
 
 Board tokens (`board_view.py#CSS`), light / dark via `prefers-color-scheme` only (no toggle):
 
@@ -374,11 +374,11 @@ Views (URL hash; tabs Map, Game, Side quests, Factory board):
 
 | Map, dark | Map, light |
 |---|---|
-| ![Quest map, map view, dark](img/quest-map-dark.png) | ![Quest map, map view, light](img/quest-map-light.png) |
+| ![Quest map, map view, dark](../../ui/img/quest-map-dark.png) | ![Quest map, map view, light](../../ui/img/quest-map-light.png) |
 
 | Game, dark | Side quests, dark | Map, phone width |
 |---|---|---|
-| ![Quest map, game view, dark](img/quest-game-dark.png) | ![Quest map, side quests, dark](img/quest-side-dark.png) | ![Quest map, map view at phone width](img/quest-m-map.png) |
+| ![Quest map, game view, dark](../../ui/img/quest-game-dark.png) | ![Quest map, side quests, dark](../../ui/img/quest-side-dark.png) | ![Quest map, map view at phone width](../../ui/img/quest-m-map.png) |
 
 Quest map tokens (`questmap.py#TEMPLATE`). Dark is the default; light comes from `prefers-color-scheme: light` or `:root[data-theme="light"]`
 (`data-theme="dark"` pins dark):
