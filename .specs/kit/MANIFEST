@@ -52,7 +52,7 @@ b3148a4f0f2a7c22250fd2c65c0835c6c015a83b .specs/kit/scripts/readme_check.py
 524280f1f8d8e342c9443fe974b419359eb217f2 .specs/kit/scripts/sort_diff.py
 b9abc9e5ac7b9964c9746af3c6611c142d0e371f .specs/kit/scripts/spec_format.py
 d90ec9b9f4faf7186c22375c7721a4b2c2bd1645 .specs/kit/scripts/spec_graph.py
-8d14d77fc5ed250649cda1838d0797a85b1528a0 .specs/kit/scripts/spec_lint.py
+05456c128e54f22e0036353fe145df4ac967b67a .specs/kit/scripts/spec_lint.py
 68955376abb5ccbe1d5f9b634c411cffe63004e1 .specs/kit/scripts/spec_report.py
 afd8df4a85a573e6088d8a54f88a2fb9306463c7 .specs/kit/scripts/spec_sync_check.py
 a438a9f84b8e64067dfee8b5d5e03c3f365c75d4 .specs/kit/scripts/spec_view.py
