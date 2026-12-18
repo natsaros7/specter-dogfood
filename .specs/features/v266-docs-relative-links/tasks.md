@@ -2,7 +2,7 @@
 
 Deploy impact: none
 
-- [ ] 1 **Fix the trial report's eval links.** Point both eval links on line 3 to `../../../evals/<name>.md`, per the design's Approach table — [REQ-V266-01] [REQ-V266-03]
+- [x] 1 **Fix the trial report's eval links.** Point both eval links on line 3 to `../../../evals/<name>.md`, per the design's Approach table — [REQ-V266-01] [REQ-V266-03]
   Touches: `docs/retro/sprint-2/inputs/trial-report.md`
 - [ ] 2 **Fix the factory-v2 brief's image links.** Point the seven `img/<name>.png` targets on lines 323, 377, 381 to `../../ui/img/<name>.png`, alt text unchanged — [REQ-V266-02] [REQ-V266-03]
   Touches: `docs/design/factory-v2/SPECTER_UI_BRIEF.md`
